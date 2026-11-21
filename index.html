@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>🎄 Автоквест — Дед мороз и алтарь света</title>
+  <style>
+    :root {
+      --bg-color: #09131c;          /* Глубокая зимняя ночь */
+      --card-bg: rgba(18, 32, 47, 0.92); /* Полупрозрачный темно-синий */
+      --input-bg: #1a2e42;
+      --accent-color: #ffbe0b;      /* Теплый золотой / мандариновый */
+      --accent-glow: rgba(255, 190, 11, 0.35);
+      --success-color: #2ec4b6;     /* Искрящийся бирюзово-хвойный */
+      --error-color: #ff4d6d;       /* Ярко-рубиновый (шар на елке) */
+      --info-color: #4cc9f0;        /* Ледяной голубой */
+      --text-color: #f0f4f8;
+      --text-muted: #94a3b8;
+      --border-radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    
+    body { 
+      background: radial-gradient(circle at top, #132a3e 0%, #070e15 100%);
+      color: var(--text-color); 
+      display: flex; 
+      justify-content: center; 
+      padding: 28px 15px 20px 15px; 
+      min-height: 100vh; 
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* --- ГИРЛЯНДА СВЕРХУ --- */
+    .garland {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 16px;
+      display: flex;
+      justify-content: space-around;
+      z-index: 1000;
+      pointer-events: none;
+      border-top: 2px solid #1e3a2f;
+    }
+    .garland span {
+      width: 10px;
+      height: 14px;
+      border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+      margin-top: -2px;
+      animation: twinkle 1.8s infinite alternate;
+    }
+    .garland span:nth-child(4n+1) { background: #ff4d6d; box-shadow: 0 2px 10px #ff4d6d; animation-delay: 0s; }
+    .garland span:nth-child(4n+2) { background: #ffbe0b; box-shadow: 0 2px 10px #ffbe0b; animation-delay: 0.4s; }
+    .garland span:nth-child(4n+3) { background: #2ec4b6; box-shadow: 0 2px 10px #2ec4b6; animation-delay: 0.8s; }
+    .garland span:nth-child(4n+4) { background: #4cc9f0; box-shadow: 0 2px 10px #4cc9f0; animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.4; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+
+    /* --- ПАДАЮЩИЙ СНЕГ НА ФОНЕ --- */
+    .snowflakes {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .snowflake {
+      position: absolute;
+      top: -10%;
+      color: rgba(255, 255, 255, 0.35);
+      font-size: 1.1em;
+      user-select: none;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* --- ОСНОВНОЙ КОНТЕЙНЕР --- */
+    .container { 
+      width: 100%; 
+      max-width: 600px; 
+      display: flex; 
+      flex-direction: column; 
+      gap: 15px; 
+      position: relative;
+      z-index: 10;
+    }
+    
+    .card { 
+      background-color: var(--card-bg); 
+      backdrop-filter: blur(6px);
+      border-radius: var(--border-radius); 
+      padding: 20px; 
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5); 
+      border: 1px solid rgba(76, 201, 240, 0.18); 
+      margin-bottom: 15px; 
+      position: relative;
+    }
+    .card.completed { 
+      border: 1px solid var(--success-color); 
+      background: linear-gradient(145deg, rgba(16, 46, 43, 0.92), rgba(18, 32, 47, 0.95));
+      box-shadow: 0 4px 20px rgba(46, 196, 182, 0.15);
+    }
+    
+    h1, h2, h3 { color: #fff; margin-bottom: 10px; }
+    .header-bar { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      border-bottom: 1px solid rgba(255, 190, 11, 0.25); 
+      padding-bottom: 12px; 
+      margin-bottom: 15px; 
+    }
+    .team-badge { 
+      font-weight: bold; 
+      color: var(--accent-color); 
+      font-size: 1.1em;
+      text-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    input[type="text"], input[type="password"] {
+      width: 100%; 
+      padding: 14px; 
+      background-color: var(--input-bg); 
+      border: 1px solid #2d4a66; 
+      border-radius: 10px; 
+      color: #fff; 
+      font-size: 16px; 
+      margin-bottom: 12px; 
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    input[type="text"]:focus, input[type="password"]:focus { 
+      border-color: var(--accent-color); 
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    input:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    button { 
+      width: 100%; 
+      padding: 14px; 
+      background: linear-gradient(135deg, #ffbe0b 0%, #fb8500 100%);
+      color: #09131c; 
+      border: none; 
+      border-radius: 10px; 
+      font-size: 16px; 
+      font-weight: 800; 
+      cursor: pointer; 
+      transition: transform 0.1s, box-shadow 0.2s; 
+      box-shadow: 0 4px 15px var(--accent-glow);
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { 
+      background: #2b3d4f; 
+      color: #6c8299; 
+      cursor: not-allowed; 
+      box-shadow: none;
+    }
+
+    .btn-logout { 
+      background: rgba(26, 46, 66, 0.7); 
+      border: 1px solid #2d4a66; 
+      color: var(--text-muted); 
+      margin-top: 10px; 
+      font-size: 14px; 
+      padding: 10px; 
+      box-shadow: none;
+      font-weight: normal;
+    }
+    
+    .btn-hint { 
+      background: rgba(26, 46, 66, 0.85); 
+      border: 1px solid var(--info-color); 
+      color: #fff; 
+      margin-top: 10px; 
+      padding: 11px; 
+      font-size: 14px; 
+      font-weight: 600;
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      gap: 8px; 
+      box-shadow: none;
+    }
+    .btn-hint-2 { border: 1px solid var(--accent-color); color: var(--accent-color); }
+    
+    .hint-box { 
+      background-color: rgba(76, 201, 240, 0.12); 
+      border-left: 4px solid var(--info-color); 
+      padding: 12px; 
+      margin-top: 10px; 
+      border-radius: 0 10px 10px 0; 
+      font-size: 0.95em; 
+      line-height: 1.45; 
+      color: #e2e8f0; 
+    }
+
+    .clue-text { 
+      font-size: 1.08em; 
+      line-height: 1.55; 
+      white-space: pre-line; 
+      margin-bottom: 15px; 
+      background-color: rgba(9, 19, 28, 0.65); 
+      padding: 15px; 
+      border-radius: 10px; 
+      border-left: 4px solid var(--accent-color); 
+      word-break: break-word; 
+    }
+    
+    .btn-link { 
+      display: inline-block; 
+      width: 100%; 
+      text-align: center; 
+      background: linear-gradient(135deg, #4cc9f0 0%, #4361ee 100%);
+      color: #fff !important; 
+      font-weight: bold; 
+      text-decoration: none !important; 
+      padding: 12px 16px; 
+      border-radius: 10px; 
+      margin-top: 8px; 
+      box-shadow: 0 4px 12px rgba(76, 201, 240, 0.3);
+    }
+    
+    .status-msg { padding: 12px; border-radius: 10px; margin-top: 10px; font-weight: bold; text-align: center; display: none; }
+    .status-msg.success { background-color: rgba(46, 196, 182, 0.18); color: var(--success-color); border: 1px solid var(--success-color); display: block; }
+    .status-msg.error { background-color: rgba(255, 77, 109, 0.18); color: var(--error-color); border: 1px solid var(--error-color); display: block; }
+    
+    .locked-task-box { 
+      text-align: center; 
+      padding: 20px; 
+      background-color: rgba(9, 19, 28, 0.6); 
+      border-radius: 10px; 
+      border: 1px dashed #4cc9f0; 
+      color: var(--text-muted); 
+      margin-top: 10px; 
+    }
+    
+    .global-stats { 
+      text-align: center; 
+      font-size: 1.1em; 
+      padding: 14px; 
+      background: linear-gradient(135deg, rgba(26, 46, 66, 0.9), rgba(18, 32, 47, 0.95));
+      border-radius: 12px; 
+      margin-bottom: 15px; 
+      font-weight: bold; 
+      border: 1px solid var(--accent-color); 
+      box-shadow: 0 0 15px rgba(255, 190, 11, 0.15);
+    }
+    .penalty-text { display: block; font-size: 0.85em; color: var(--error-color); margin-top: 5px; font-weight: normal; }
+
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid rgba(9,19,28,.3); border-radius: 50%; border-top-color: #09131c; animation: spin 1s infinite linear; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 11, 17, 0.85); backdrop-filter: blur(4px); z-index: 2000; justify-content: center; align-items: center; }
+    .modal-box { background: #12202f; padding: 25px 20px; border-radius: 14px; text-align: center; width: 90%; max-width: 320px; border: 1px solid var(--accent-color); box-shadow: 0 10px 30px rgba(0,0,0,0.7); }
+    .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+    .btn-yes { background: var(--error-color); color: white; border: none; box-shadow: none; }
+    .btn-no { background: #2b3d4f; color: white; border: none; box-shadow: none; }
+
+    #start-code-screen, #game-screen, #finish-screen { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- Новогодняя гирлянда -->
+<div class="garland">
+  <span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span>
+  <span></span><span></span><span></span><span></span>
+</div>
+
+<!-- Легкий снегопад -->
+<div class="snowflakes" aria-hidden="true">
+  <div class="snowflake" style="left: 8%; animation-duration: 11s; animation-delay: 0s;">❄</div>
+  <div class="snowflake" style="left: 22%; animation-duration: 14s; animation-delay: 2s; font-size: 0.8em;">❅</div>
+  <div class="snowflake" style="left: 38%; animation-duration: 10s; animation-delay: 4s;">❆</div>
+  <div class="snowflake" style="left: 55%; animation-duration: 15s; animation-delay: 1s; font-size: 0.9em;">❄</div>
+  <div class="snowflake" style="left: 72%; animation-duration: 12s; animation-delay: 3s;">❅</div>
+  <div class="snowflake" style="left: 88%; animation-duration: 13s; animation-delay: 5s; font-size: 0.85em;">❄</div>
+</div>
+
+<div class="container">
+  <div id="auth-screen" class="card">
+    <h2>🎄 Новогодний Автоквест</h2>
+    <p style="color: var(--text-muted); margin-bottom: 15px; font-size: 0.9em;">Введите название вашей команды и праздничный ПИН-код.</p>
+    <input type="text" id="auth-team" placeholder="Название команды">
+    <input type="password" id="auth-pin" placeholder="ПИН-код">
+    <button id="auth-btn" onclick="login()">Войти в игру ❄️</button>
+    <div id="auth-msg" class="status-msg"></div>
+  </div>
+
+  <div id="start-code-screen" class="card">
+    <h2>⏳ Ожидание старта</h2>
+    <p style="color: var(--text-muted); margin-bottom: 15px; font-size: 0.9em;">Для доступа к заданиям введите секретный код старта.</p>
+    <input type="text" id="start-code-input" placeholder="Код старта" autocomplete="off" autocapitalize="characters">
+    <button id="start-btn" onclick="checkStartCode()">Поехали! 🚀</button>
+    <div id="start-msg" class="status-msg"></div>
+    <button onclick="logout()" class="btn-logout">Сменить команду</button>
+  </div>
+
+  <div id="game-screen">
+    <div class="header-bar card" style="margin-bottom: 15px; padding: 15px;">
+      <span class="team-badge">🎄 <span id="display-team-name">Команда</span></span>
+      <span style="font-size: 0.85em; color: var(--info-color);">❄️ Новогодний забег</span>
+    </div>
+
+    <div class="global-stats">
+      <div id="progress-stats">🎁 Выполнено заданий: 0 / 0</div>
+      <div id="penalty-stats" class="penalty-text">Штраф за подсказки: 0 баллов</div>
+    </div>
+    
+    <div id="global-lockout-msg" class="status-msg error" style="margin-bottom: 15px; display: none;"></div>
+    <div id="tasks-container"></div>
+    
+    <button onclick="logout()" class="btn-logout" style="margin-top: 20px;">🚪 Выйти из профиля команды</button>
+  </div>
+
+  <div id="finish-screen" class="card" style="text-align: center; border-color: var(--accent-color);">
+    <h1 style="color: var(--accent-color); font-size: 3.5em; margin: 10px 0;">🎄🏆✨</h1>
+    <h2>С наступающим! Вы финишировали!</h2>
+    <p style="margin-bottom: 15px; font-size: 1.1em;">Все новогодние задания успешно выполнены.</p>
+    <p style="margin-bottom: 20px; font-size: 1.1em; color: var(--accent-color);">Новый Год спасён! </p>
+  </div>
+</div>
+
+<div id="confirm-modal" class="modal-overlay">
+  <div class="modal-box">
+    <h3 style="color: #fff; margin-bottom: 10px;">💡 Взять подсказку?</h3>
+    <p id="modal-text" style="color: var(--text-muted); font-size: 0.95em;">Это отнимет баллы.</p>
+    <div class="modal-buttons">
+      <button class="btn-yes" id="modal-yes-btn" onclick="confirmTakeHint()">Да</button>
+      <button class="btn-no" onclick="closeModal()">Нет</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==========================================
+  // НАСТРОЙКИ ИГРЫ
+  // ==========================================
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzjs6JetQNjLjIQsvPJl5YU74ToLLFvRiNTHi0V_LpZxJsNPSBhkd6bfGfW_JcEE-TU/exec"; 
+  
+  // ВЫКЛЮЧАТЕЛИ (true = включено, false = отключено)
+  const REQUIRE_LOGIN = true;       // Запрашивать название команды и пароль?
+  const REQUIRE_START_CODE = false;  // Запрашивать кодовое слово старта (LOCAL_START_CODE)?
+  
+  const DEFAULT_TEAM_NAME = "Команда"; // Имя по умолчанию, если REQUIRE_LOGIN = false
+  const LOCAL_START_CODE = "AQ0808"; 
+  const LOCK_LAST_TASK = true; 
+  // ==========================================
+
+  let teamName = localStorage.getItem("quest_team") || "";
+  let teamPin = localStorage.getItem("quest_pin") || "";
+  let gameStarted = localStorage.getItem("quest_started") === "true";
+  
+  let allGameLevels = [];
+  let completedTasks = []; 
+  let completionTimes = {}; 
+  let penaltyPoints = 0;
+  
+  let isSubmitting = false;
+  let currentHintTaskIndex = -1;
+  let currentRequestedHintLevel = 1;
+  let lockoutUntil = 0;
+  let syncInterval = null;
+  let timerInterval = null;
+
+  function fetchState(action, extraParams, callback) {
+    const uniqueTime = new Date().getTime();
+    let url = `${SCRIPT_URL}?team=${encodeURIComponent(teamName)}&pin=${encodeURIComponent(teamPin)}&action=${action}&t=${uniqueTime}`;
+    
+    for (let key in extraParams) { 
+      url += `&${key}=${encodeURIComponent(extraParams[key])}`; 
+    }
+    
+    fetch(url, { method: 'GET', mode: 'cors', cache: 'no-store', redirect: 'follow' })
+      .then(res => {
+        if (!res.ok) throw new Error("Сбой сети");
+        return res.json();
+      })
+      .then(data => callback(data))
+      .catch(err => {
+        console.error("Fetch Error:", err);
+        isSubmitting = false;
+        callback({ status: "ERROR", message: "Сбой сети. Нажмите еще раз!" });
+      });
+  }
+
+  window.onload = function() {
+    if (!REQUIRE_LOGIN) {
+      teamName = DEFAULT_TEAM_NAME;
+      teamPin = "0000"; 
+      document.querySelectorAll('.btn-logout').forEach(btn => btn.style.display = 'none');
+    }
+
+    if (!REQUIRE_START_CODE) {
+      gameStarted = true;
+    }
+
+    if (teamName && teamPin) {
+      if (gameStarted) {
+        showScreen("game-screen");
+        document.getElementById("display-team-name").textContent = teamName;
+        backgroundSync();
+        if (!syncInterval) syncInterval = setInterval(backgroundSync, 10000);
+        if (!timerInterval) timerInterval = setInterval(updateTimers, 1000);
+      } else showScreen("start-code-screen");
+    } else showScreen("auth-screen");
+  };
+
+  function showScreen(screenId) {
+    ["auth-screen", "start-code-screen", "game-screen", "finish-screen"].forEach(id => {
+      document.getElementById(id).style.display = id === screenId ? "block" : "none";
+    });
+  }
+
+  function logout() {
+    if (confirm("Выйти из профиля команды?")) {
+      localStorage.removeItem("quest_team");
+      localStorage.removeItem("quest_pin");
+      localStorage.removeItem("quest_started");
+      location.reload();
+    }
+  }
+
+  function login() {
+    const t = document.getElementById("auth-team").value.trim();
+    const p = document.getElementById("auth-pin").value.trim();
+    if (!t || !p) { showMsg("auth-msg", "Заполните данные!", "error"); return; }
+    
+    teamName = t; teamPin = p;
+    const btn = document.getElementById("auth-btn");
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+
+    fetchState("checkAuth", {}, (data) => {
+      btn.disabled = false; btn.textContent = "Войти в игру ❄️";
+      if (data.status === "OK") {
+        localStorage.setItem("quest_team", teamName);
+        localStorage.setItem("quest_pin", teamPin);
+        
+        if (!REQUIRE_START_CODE) {
+            gameStarted = true;
+            localStorage.setItem("quest_started", "true");
+            document.getElementById("display-team-name").textContent = teamName;
+            showScreen("game-screen");
+            backgroundSync();
+            if (!syncInterval) syncInterval = setInterval(backgroundSync, 10000);
+            if (!timerInterval) timerInterval = setInterval(updateTimers, 1000);
+        } else {
+            showScreen("start-code-screen");
+        }
+      } else showMsg("auth-msg", data.message, "error");
+    });
+  }
+
+  function checkStartCode() {
+    const inputCode = document.getElementById("start-code-input").value.trim().toUpperCase();
+    if (inputCode === LOCAL_START_CODE.toUpperCase()) {
+      localStorage.setItem("quest_started", "true");
+      gameStarted = true;
+      document.getElementById("display-team-name").textContent = teamName;
+      showScreen("game-screen");
+      backgroundSync();
+      if (!syncInterval) syncInterval = setInterval(backgroundSync, 10000);
+      if (!timerInterval) timerInterval = setInterval(updateTimers, 1000);
+    } else showMsg("start-msg", "Неверный код старта!", "error");
+  }
+
+  function backgroundSync() {
+    if (isSubmitting) return;
+    fetchState("sync", {}, (data) => {
+      if (data && data.status === "OK") {
+        allGameLevels = data.levels || [];
+        completedTasks = data.completedTasks || [];
+        penaltyPoints = data.penaltyPoints || 0;
+        lockoutUntil = data.lockoutUntil || lockoutUntil;
+        if (data.completionTimes) completionTimes = data.completionTimes;
+        renderTasks();
+      }
+    });
+  }
+
+  function formatTextWithLinks(text) {
+    if (!text) return "";
+    const urlRegex = /(https?:\/\/[^\s]+)/g;
+    if (text.trim().match(/^https?:\/\/[^\s]+$/)) {
+      return `<a href="${text.trim()}" target="_blank" class="btn-link">🔗 Открыть материалы</a>`;
+    }
+    return text.replace(urlRegex, function(url) {
+      return `<br><a href="${url}" target="_blank" class="btn-link">🔗 Перейти по ссылке</a>`;
+    });
+  }
+
+  function renderTasks() {
+    const container = document.getElementById("tasks-container");
+    container.innerHTML = "";
+    
+    const totalCount = allGameLevels.length;
+    if (totalCount === 0) {
+      container.innerHTML = "<p style='text-align:center;'>❄️ Загрузка заданий...</p>";
+      return;
+    }
+
+    let doneCount = 0;
+    allGameLevels.forEach((_, index) => {
+      if (completedTasks.includes(index)) doneCount++;
+    });
+
+    document.getElementById("progress-stats").textContent = `🎁 Выполнено заданий: ${doneCount} / ${totalCount}`;
+    document.getElementById("penalty-stats").textContent = `Штраф за подсказки: ${penaltyPoints} баллов`;
+
+    allGameLevels.forEach((task, index) => {
+      const isCompleted = completedTasks.includes(index);
+      const isLastTask = (index === totalCount - 1); 
+      const isLocked = (LOCK_LAST_TASK && isLastTask && !isCompleted && doneCount < totalCount - 1);
+
+      const card = document.createElement("div");
+      card.className = "card" + (isCompleted ? " completed" : "");
+      
+      let html = "";
+
+      if (isLocked) {
+        html += `
+          <h3 style="color: #fff;">🎁 Финальное задание</h3>
+          <div class="locked-task-box">
+            <b>🔒 Подарок запечатан</b><br>
+            <span style="font-size: 0.9em;">Текст и ввод кода откроются после прохождения всех остальных локаций!</span>
+          </div>
+        `;
+      } 
+      else {
+        html += `
+          <h3 style="color: ${isCompleted ? 'var(--success-color)' : '#fff'};">
+            ${isCompleted ? '🎄 ' : '❄️ '}${task.title || ('Задание ' + (index + 1))}
+          </h3>
+          <div class="clue-text">${formatTextWithLinks(task.clue || "Нет текста")}</div>
+        `;
+
+        if (isCompleted) {
+          let timeText = "";
+          if (completionTimes[index]) {
+            let d = new Date(completionTimes[index]);
+            let hh = String(d.getHours()).padStart(2, '0');
+            let mm = String(d.getMinutes()).padStart(2, '0');
+            let ss = String(d.getSeconds()).padStart(2, '0');
+            timeText = `<br><span style="font-size: 0.85em; opacity: 0.8; font-weight: normal; margin-top: 5px; display: inline-block;">🕒 Зафиксировано: ${hh}:${mm}:${ss}</span>`;
+          }
+          html += `<div class="status-msg success" style="display:block;">✨ Код принят! Локация пройдена.${timeText}</div>`;
+        } else {
+          html += `
+            <input type="text" id="code-input-${index}" placeholder="Ввод кода" autocomplete="off" autocapitalize="characters" oninput="clearError(${index})">
+            <button id="btn-submit-${index}" onclick="submitCode(${index})">Отправить код</button>
+            <div id="msg-${index}" class="status-msg"></div>
+          `;
+
+          if (task.hintLevel >= 1) {
+            html += `<div class="hint-box">💡 <b>Подсказка 1:</b><br>${formatTextWithLinks(task.hint1)}</div>`;
+          }
+          if (task.hintLevel >= 2) {
+            html += `<div class="hint-box" style="border-left-color: var(--accent-color);">💡 <b>Подсказка 2:</b><br>${formatTextWithLinks(task.hint2)}</div>`;
+          }
+
+          if (task.hintLevel === 0) {
+             html += `<button class="btn-hint" id="btn-hint-${index}" onclick="openModal(${index}, 1)">❓ Взять подсказку 1 (-3 балла)</button>`;
+          } else if (task.hintLevel === 1) {
+             html += `<button class="btn-hint btn-hint-2" id="btn-hint-${index}" onclick="openModal(${index}, 2)">❓ Взять подсказку 2 (-4 балла)</button>`;
+          }
+        }
+      }
+
+      card.innerHTML = html;
+      container.appendChild(card);
+    });
+
+    if (doneCount === totalCount && totalCount > 0) showScreen("finish-screen");
+  }
+
+  function openModal(taskIndex, hintLevel) {
+    currentHintTaskIndex = taskIndex;
+    currentRequestedHintLevel = hintLevel;
+    const points = (hintLevel === 1) ? 3 : 4;
+    
+    document.getElementById("modal-text").textContent = `Точно хотите взять подсказку ${hintLevel}? Это отнимет у вас ${points} балла.`;
+    document.getElementById("confirm-modal").style.display = "flex";
+  }
+
+  function closeModal() {
+    currentHintTaskIndex = -1;
+    document.getElementById("confirm-modal").style.display = "none";
+  }
+
+  function confirmTakeHint() {
+    if (currentHintTaskIndex === -1) return;
+    const taskIndex = currentHintTaskIndex;
+    const reqLevel = currentRequestedHintLevel;
+    closeModal(); 
+
+    const btn = document.getElementById(`btn-hint-${taskIndex}`);
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Получаем...'; }
+    isSubmitting = true;
+
+    fetchState("takeHint", { taskIndex: taskIndex, hintLevel: reqLevel }, (data) => {
+      isSubmitting = false;
+      if (data.status === "OK") {
+        penaltyPoints = data.penaltyPoints;
+        allGameLevels[taskIndex].hintLevel = data.newLevel;
+        if (data.newLevel === 1) allGameLevels[taskIndex].hint1 = data.hintText;
+        if (data.newLevel === 2) allGameLevels[taskIndex].hint2 = data.hintText;
+        renderTasks();
+      } else {
+        if (btn) { btn.disabled = false; btn.textContent = `❓ Взять подсказку ${reqLevel}`; }
+        alert("Ошибка: " + data.message);
+      }
+    });
+  }
+
+  function clearError(index) {
+    const msgEl = document.getElementById(`msg-${index}`);
+    if (msgEl) msgEl.style.display = "none";
+  }
+
+  function updateTimers() {
+    const now = new Date().getTime();
+    const lockoutMsg = document.getElementById("global-lockout-msg");
+
+    if (lockoutUntil > now) {
+      const remSec = Math.ceil((lockoutUntil - now) / 1000);
+      lockoutMsg.textContent = `🚫 Слишком много ошибок. Блокировка на ${remSec} сек.`;
+      lockoutMsg.style.display = "block";
+      
+      allGameLevels.forEach((_, index) => {
+        const btn = document.getElementById(`btn-submit-${index}`);
+        const inp = document.getElementById(`code-input-${index}`);
+        if (btn) btn.disabled = true;
+        if (inp) inp.disabled = true;
+      });
+    } else {
+      lockoutMsg.style.display = "none";
+      if (!isSubmitting) {
+        allGameLevels.forEach((_, index) => {
+          const btn = document.getElementById(`btn-submit-${index}`);
+          const inp = document.getElementById(`code-input-${index}`);
+          if (btn) btn.disabled = false;
+          if (inp) inp.disabled = false;
+        });
+      }
+    }
+  }
+
+  function submitCode(taskIndex) {
+    const codeEl = document.getElementById(`code-input-${taskIndex}`);
+    const code = codeEl.value.trim();
+    if (!code) { showMsg(`msg-${taskIndex}`, "Введите код!", "error"); return; }
+
+    isSubmitting = true;
+    const btn = document.getElementById(`btn-submit-${taskIndex}`);
+    btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>';
+
+    getGPSLocation((coords, mapUrl) => {
+      fetchState("submitCode", { code: code, coords: coords, mapUrl: mapUrl, taskIndex: taskIndex }, (data) => {
+        isSubmitting = false;
+        if (data.status === "OK") {
+          if (data.result === "CORRECT") {
+            if (!completedTasks.includes(taskIndex)) completedTasks.push(taskIndex);
+            completionTimes[taskIndex] = new Date().getTime(); 
+            renderTasks(); 
+          } else {
+            btn.disabled = false; btn.textContent = "Отправить код";
+            showMsg(`msg-${taskIndex}`, "Код неверный!", "error");
+            if (data.lockoutUntil) lockoutUntil = data.lockoutUntil;
+          }
+        } else {
+          btn.disabled = false; btn.textContent = "Отправить код";
+          showMsg(`msg-${taskIndex}`, data.message || "Ошибка связи", "error");
+        }
+      });
+    });
+  }
+
+  function getGPSLocation(callback) {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lon = pos.coords.longitude.toFixed(6);
+          callback(`${lat}, ${lon}`, `https://maps.yandex.ru/?text=${lat},${lon}`);
+        },
+        () => callback("Геолокация недоступна", "—"), { timeout: 5000, enableHighAccuracy: true }
+      );
+    } else callback("Не поддерживается", "—");
+  }
+
+  function showMsg(elementId, text, type) {
+    const el = document.getElementById(elementId);
+    if (el) { el.textContent = text; el.className = `status-msg ${type}`; el.style.display = "block"; }
+  }
+</script>
+
+</body>
+</html>
