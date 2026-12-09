@@ -355,7 +355,7 @@
   
   const DEFAULT_TEAM_NAME = "Команда"; // Имя по умолчанию, если REQUIRE_LOGIN = false
   const LOCAL_START_CODE = "AQ0808"; 
-  const LOCK_LAST_TASK = true; 
+  const LOCK_FINAL_TASKS = true;     // Блокировать 5-е и 6-е задания до выполнения первых четырёх
   // ==========================================
 
   let teamName = localStorage.getItem("quest_team") || "";
@@ -515,13 +515,16 @@
       if (completedTasks.includes(index)) doneCount++;
     });
 
+    // Проверяем, выполнены ли первые 4 задания (индексы 0, 1, 2, 3)
+    const firstFourCompleted = [0, 1, 2, 3].every(i => completedTasks.includes(i));
+
     document.getElementById("progress-stats").textContent = `🎁 Выполнено заданий: ${doneCount} / ${totalCount}`;
     document.getElementById("penalty-stats").textContent = `Штраф за подсказки: ${penaltyPoints} баллов`;
 
     allGameLevels.forEach((task, index) => {
       const isCompleted = completedTasks.includes(index);
-      const isLastTask = (index === totalCount - 1); 
-      const isLocked = (LOCK_LAST_TASK && isLastTask && !isCompleted && doneCount < totalCount - 1);
+      // Блокируем 5-е (index === 4) и 6-е (index === 5) задания, пока не выполнены первые четыре
+      const isLocked = (LOCK_FINAL_TASKS && (index === 4 || index === 5) && !isCompleted && !firstFourCompleted);
 
       const card = document.createElement("div");
       card.className = "card" + (isCompleted ? " completed" : "");
@@ -530,10 +533,10 @@
 
       if (isLocked) {
         html += `
-          <h3 style="color: #fff;">🎁 Финальное задание</h3>
+          <h3 style="color: #fff;">🎁 Задание ${index + 1}</h3>
           <div class="locked-task-box">
             <b>🔒 Подарок запечатан</b><br>
-            <span style="font-size: 0.9em;">Текст и ввод кода откроются после прохождения всех остальных локаций!</span>
+            <span style="font-size: 0.9em;">Текст и ввод кода откроются после выполнения первых четырёх заданий!</span>
           </div>
         `;
       } 
